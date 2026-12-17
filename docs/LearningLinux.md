@@ -622,3 +622,129 @@ Bash 直接 `变量名=值` 创建变量，示例：`os=linux`
 - 转义空格，创建带空格目录：`mkdir My\ File`
 
 引号同样可以实现转义效果。
+
+### 二十一、用户查询命令
+- `whoami`：查看当前用户名
+- `id`：查看当前用户完整信息
+- `groups`：查看当前用户所属用户组
+
+### 二十二、用户管理相关命令
+1. **`passwd`**：修改密码
+   - 不加用户名：修改自己密码
+   - 加用户名：修改他人密码（需要权限）
+2. **`su`（switch user）**：切换用户
+   - `su 用户名`：切换用户，需要目标用户密码；root 可直接切
+   - `su -` / `su -l`：登录式 shell 切换（加载环境变量）
+3. **`sudo`（superuser do）**：借用 root 权限执行命令
+   - 前提：当前用户在 sudo 配置里有授权
+   - `sudo 命令`：root 帮你执行这条命令
+   - `sudo -i`：直接进入 root 的 shell；`exit` 返回普通用户
+
+### 二十三、`chown` 修改所有者、所属组
+格式：`chown [所有者][:组] 目标`
+- `chown alice test.txt`：所有者改为 alice，组不变
+- `chown alice:stu test.txt`：所有者 alice，组 stu
+- `chown :stu test.txt`：只改组为 stu
+- `-R`：递归，目录连同内部全部文件一起修改
+
+### 二十四、权限字符串结构 `-rwxrwxrwx`
+- 第 0 位：文件类型（`-`普通文件，`d`目录）
+- 1～3：所有者 user 权限
+- 4～6：所属组 group 权限
+- 7～9：其他用户 others 权限
+- `r` 读、`w` 写、`x` 执行、`-` 无权限
+
+> 文件 vs 目录权限含义不一样
+> - 文件：r 读内容｜w 修改内容｜x 运行文件
+> - 目录：r 列出目录内容｜w 创建/删除/改名里面文件｜x **进入目录**（目录必须有 x 才能访问，路径任意一层缺 x 就进不去）
+
+### 二十五、`chmod` 修改权限
+两种写法：数字、字母（这里是数字形式）
+规则：`r=4，w=2，x=1`，相加得到一位数字，三位依次对应 user、group、others
+- `---` → 0
+- `--x` → 1
+- `-w-` → 2
+- `-wx` → 3
+- `r--` → 4
+- `r-x` → 5
+- `rw-` → 6
+- `rwx` → 7
+
+常用例子：
+- `777` → `rwxrwxrwx`
+- `755` → `rwxr-xr-x`
+- `644` → `rw-r--r--`
+- `600` → `rw-------`
+
+示例：
+```bash
+chmod 777 dir/
+chmod 755 -R dir/
+chmod 644 a.md
+chmod 600 privkey
+```
+
+#### 补充：chmod 字母形式权限
+适合增减权限
+1. 用户类别
+   - `u`：所有者
+   - `g`：所属组
+   - `o`：其他用户
+   - `a`：所有用户
+2. 操作符号
+   - `+`：增加权限
+   - `-`：移除权限
+   - `=`：直接设置权限
+3. 权限位
+   - `r`：读取
+   - `w`：写入
+   - `x`：执行
+
+示例：
+```bash
+chmod u+x main          # 给 main 的所有者添加执行权限
+chmod a-x main          # 移除所有人的执行权限
+chmod u=rwx,g=rw,o=rw main
+```
+
+常用八进制权限表
+| 权限组合 | 八进制 | 场景 |
+| ---- | ---- | ---- |
+| rwxrwxrwx | 777 | 全开，危险 |
+| rwxr-xr-x | 755 | 目录、可执行程序 |
+| rwx------ | 700 | 私密目录 |
+| rw-r--r-- | 644 | 普通文件 |
+| rw------- | 600 | 私密文件 |
+
+### 二十六、Ubuntu apt 软件包管理（安装大多需要 sudo 特权）
+1. 更新软件源索引
+```bash
+sudo apt update
+```
+2. 安装
+```bash
+sudo apt install curl        # 手动确认
+sudo apt install curl -y     # 自动确认
+sudo apt install curl wget htop
+```
+3. 搜索包
+```bash
+apt search openjdk
+```
+4. 升级全部软件
+```bash
+sudo apt upgrade
+```
+5. 查看已安装
+```bash
+apt list --installed
+```
+6. 卸载
+```bash
+sudo apt remove 包名     # 保留配置
+sudo apt purge 包名      # 卸载+清除配置
+```
+7. 清理孤立依赖
+```bash
+sudo apt autoremove
+```
